@@ -60,4 +60,6 @@ jobs:
           done
 
           echo "Backend failed to start"
+          echo "Backend error logs:"
+          cat server-ci.log
           exit 1
