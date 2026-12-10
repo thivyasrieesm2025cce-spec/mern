@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   test:
@@ -34,6 +35,29 @@ jobs:
         working-directory: ./server
         run: npm ci
 
-      - name: Run API tests
+      - name: Start backend and run API tests
         working-directory: ./server
-        run: npm test
+        env:
+          CLOUD_NAME: ${{ secrets.CLOUD_NAME }}
+          API_KEY: ${{ secrets.API_KEY }}
+          API_SECRET: ${{ secrets.API_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          PORT: 5000
+        run: |
+          npm start > server-ci.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in {1..30}; do
+            if curl -s -o /dev/null http://127.0.0.1:5000/; then
+              echo "Backend is running"
+              npm test
+              exit $?
+            fi
+            sleep 2
+          done
+
+          echo "Backend failed to start"
+          exit 1
