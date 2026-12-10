@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+dist-ssr/
+logs/
+*.log
+uploads/
+coverage/
+.vscode/
+.idea/
